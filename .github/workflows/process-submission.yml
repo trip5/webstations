@@ -107,16 +107,18 @@ jobs:
           echo "username=$USERNAME" >> $GITHUB_OUTPUT
 
           # Extract PLAYLIST_NAME from issue body (handles "…", '…', and spaces around =)
-          PLAYLIST_NAME=$(printf '%s\n' "$BODY" | grep -oP "PLAYLIST_NAME\s*=\s*['\"]?\K[^\"'\n]+" | head -1 | tr -d "'\"")
+          # `|| true` keeps a missing or empty value from aborting under pipefail,
+          # so the "Playlist" fallback below still runs.
+          PLAYLIST_NAME=$(printf '%s\n' "$BODY" | grep -oP "PLAYLIST_NAME\s*=\s*['\"]?\K[^\"'\n]+" | head -1 | tr -d "'\"" || true)
           echo "DEBUG: raw PLAYLIST_NAME='$PLAYLIST_NAME'"
           if [ -z "$PLAYLIST_NAME" ]; then
             PLAYLIST_NAME="Playlist"
           fi
-          # Sanitize: replace spaces/special chars for safe filename
-          SAFE_NAME=$(echo "$PLAYLIST_NAME" | sed 's/[^a-zA-Z0-9_-]/_/g' | sed 's/__*/_/g' | sed 's/^_//;s/_$//')
-          if [ -z "$SAFE_NAME" ]; then
-            SAFE_NAME="Playlist"
-          fi
+          # Sanitize for a filesystem-safe filename while preserving Unicode
+          # (e.g. Cyrillic). Only path separators, control characters and
+          # Windows-hostile characters are replaced; ASCII transliteration
+          # happens later, for release assets only.
+          SAFE_NAME=$(PYTHONIOENCODING=utf-8 python -c 'import re,sys; s=sys.argv[1]; s=re.sub(r"[\x00-\x1f\x7f/\\:*?<>|" + chr(34) + "]+", "-", s); s=re.sub(r"\s+", " ", s).strip(" ._-"); s=s[:100].rstrip(" ._-"); print(s or "Playlist")' "$PLAYLIST_NAME")
           echo "playlist_name=$SAFE_NAME" >> $GITHUB_OUTPUT
 
           FILENAME="${USERNAME}-${SAFE_NAME}.csv"

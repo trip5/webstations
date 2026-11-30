@@ -14,8 +14,9 @@ These files are consumed by **Curated Lists** in [ehRadio](https://github.com/tr
 
 Any push to the `main` branch automatically triggers the workflow, which:
 1. Runs the conversion script to standardize all playlists
-2. Generates the master index file
-3. Creates a new release with all playlist files
+2. Stages ASCII-named copies for release (repository filenames may contain Unicode; release asset names may not)
+3. Generates the master index file referencing those staged filenames
+4. Creates a new release with all playlist files
 
 ## Contributing
 
@@ -119,16 +120,18 @@ Radio Caroline 320	http://url.com/stream	dB5
 
 ## Master Index (`index.json`)
 
-A master index file is automatically generated in `playlists/index.json` listing all available playlists:
+A master index file is generated as `index.json` in the release staging directory (`release-output/index.json`) and published with each release. It lists all available playlists:
 
 ```json
 [{"name":"my stations","csv":"my-stations.csv","json":"my-stations.json","total":"50"}]
 ```
 
-- **name**: Display name (derived from filename with underscores converted to spaces)
-- **csv**: CSV filename
-- **json**: JSON filename  
+- **name**: Display name (derived from filename with underscores converted to spaces; keeps Unicode)
+- **csv**: CSV filename (ASCII, transliterated for the release)
+- **json**: JSON filename (ASCII, transliterated for the release)
 - **total**: Number of stations in the playlist
+
+Repository filenames keep their original characters, but release asset names are transliterated to ASCII — for example `kle7rx-Аудиокниги, Радиотеатр, Юмор.csv` is published as `kle7rx-Audioknigi-Radioteatr-Yumor.csv`. GitHub strips non-ASCII characters from release asset names, which would otherwise break the `csv`/`json` links. Names in an unsupported script fall back to a deterministic `playlist-<hash>` suffix.
 
 ## Update History
 
@@ -136,6 +139,7 @@ A master index file is automatically generated in `playlists/index.json` listing
 
 | Date       | Release Notes    |
 | ---------- | ---------------- |
+| 2026.11.30 | Release asset filenames transliterated to ASCII; display names keep Unicode |
 | 2026.11.27 | Spaces are now collapsed to 1 space, workflow fixed |
 | 2026.11.20 | Added `dBcut` level support for ehRadio volume normalization |
 | 2026.10.12 | Submissions workflow fixed |

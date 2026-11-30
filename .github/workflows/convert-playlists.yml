@@ -23,7 +23,16 @@ jobs:
     - name: Convert playlists
       run: |
         python convert_playlists.py
-        python generate_index.py
+
+    - name: Prepare release assets
+      run: |
+        # Release asset names must be ASCII: GitHub strips non-ASCII characters
+        # from asset names, which breaks index.json links for playlists with
+        # non-Latin names (e.g. Cyrillic submissions). Repository filenames keep
+        # their original names; only the staged copies used for the release are
+        # transliterated. This also writes release-output/index.json referencing
+        # the staged filenames.
+        python prepare_release.py playlists-output release-output
     
     - name: Generate release tag
       id: release_tag
@@ -46,7 +55,7 @@ jobs:
           
           This release contains all standardized playlist files in both CSV and JSON formats, plus the master index.
         files: |
-          playlists-output/*
+          release-output/*
         draft: false
         prerelease: false
       env:
