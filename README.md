@@ -37,13 +37,18 @@ Any push to the `main` branch automatically triggers the workflow, which:
 
 Any format from the [Input Formats](#input-formats) section above is accepted — the converter handles all of them.
 
+Each user can keep up to **4** playlists; when a new unique playlist is submitted, the oldest one is replaced. Re-submitting with the same name replaces that playlist's file.
+
 Errors will result in a comment on the Issue.  Playlists can be re-submitted as a comment while the Issue remains open and the workflow will attempt to process it again... up to 5 times. Comments on a closed Issue are ignored, as are comments made by the bot itself.
 
 ### Submit via Pull Request
 
 1. Add or update files in `playlists/`
 2. Commit and push your changes
-3. The workflow will automatically generate standardized output files and create a Release
+3. The workflow converts and validates the playlists on the pull request
+4. Merging to `main` publishes the standardized files and a new Release
+
+Fork pull requests from outside contributors need a maintainer to approve the workflow run (GitHub's *Require approval for first-time contributors* default). That run is validation only: fork pull request tokens are read-only, so it cannot create a release — the release comes from the `push` to `main` after merge.
 
 ## Input Formats
 
@@ -139,6 +144,7 @@ Repository filenames keep their original characters, but release asset names are
 
 | Date       | Release Notes    |
 | ---------- | ---------------- |
+| 2026.12.04 | Workflows fixed  |
 | 2026.11.30 | Release asset filenames transliterated to ASCII; display names keep Unicode |
 | 2026.11.27 | Spaces are now collapsed to 1 space, workflow fixed |
 | 2026.11.20 | Added `dBcut` level support for ehRadio volume normalization |

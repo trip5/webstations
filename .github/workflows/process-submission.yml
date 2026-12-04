@@ -181,13 +181,16 @@ jobs:
           echo "line_count=$LINE_COUNT" >> $GITHUB_OUTPUT
           echo "$RESULT"
 
-      - name: Enforce 2-playlist limit
+      - name: Enforce playlist limit
         if: steps.check.outputs.skip != 'true'
         env:
           USERNAME: ${{ steps.meta.outputs.username }}
           FILENAME: ${{ steps.meta.outputs.filename }}
         run: |
-          # ── Exception list: usernames below are exempt from the 2-playlist limit ──
+          # ── Submission limit for non-exempt users ──────────────────────────
+          MAX_PLAYLISTS=4
+
+          # ── Exception list: usernames below are exempt from the limit ──────
           #    Space-separated list. Add/remove usernames as needed.
           EXEMPT_USERS="trip5"
 
@@ -209,8 +212,8 @@ jobs:
             # Count existing files
             COUNT=$(echo "$USER_FILES" | grep -c '.' || echo 0)
 
-            if [ "$COUNT" -ge 2 ]; then
-              echo "User already has $COUNT playlists. Enforcing 2-file limit..."
+            if [ "$COUNT" -ge "$MAX_PLAYLISTS" ]; then
+              echo "User already has $COUNT playlists. Enforcing ${MAX_PLAYLISTS}-file limit..."
 
               # If this is a replacement (same filename exists), just remove the old one
               if [ -f "playlists/${FILENAME}" ]; then

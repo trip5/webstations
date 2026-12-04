@@ -10,6 +10,8 @@ on:
 jobs:
   convert:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     
     steps:
     - name: Checkout repository
@@ -36,6 +38,10 @@ jobs:
     
     - name: Generate release tag
       id: release_tag
+      # Pull requests only validate. Fork PR tokens are read-only, and a
+      # same-repo branch PR must not publish before review. Releases are
+      # produced by the push to main after merge (or a manual dispatch).
+      if: github.event_name != 'pull_request'
       run: |
         # Get current UTC time
         UTC_TIME=$(date -u +"%Y-%m-%d %H:%M:%S")
@@ -44,6 +50,7 @@ jobs:
         echo "name=${UTC_TIME}" >> $GITHUB_OUTPUT
 
     - name: Create Release
+      if: github.event_name != 'pull_request'
       uses: softprops/action-gh-release@v1
       with:
         tag_name: ${{ steps.release_tag.outputs.tag }}
@@ -62,6 +69,7 @@ jobs:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
     - name: Delete old releases
+      if: github.event_name != 'pull_request'
       uses: dev-drprasad/delete-older-releases@v0.3.3
       with:
         keep_latest: 10
